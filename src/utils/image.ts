@@ -1,5 +1,4 @@
 const OPTIMIZED_IMAGE_HOSTS = new Set([
-  "adqphhkofododejcxvks.supabase.co",
   "media.newindianexpress.com",
   "jaipurbookmark.org",
 ]);
