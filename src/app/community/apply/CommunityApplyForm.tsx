@@ -1,0 +1,439 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/utils/db/client";
+import { Check, Search, Upload, X } from "lucide-react";
+import { COMMUNITY_LABELS } from "@/utils/community";
+
+type BookOption = {
+  id: string;
+  title: string;
+};
+
+const inputClass =
+  "w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand text-foreground placeholder:text-muted bg-white shadow-sm";
+const labelClass = "text-sm font-medium text-foreground mb-1.5 block";
+
+export default function CommunityApplyForm() {
+  const supabase = createClient();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
+  const [allBooks, setAllBooks] = useState<BookOption[]>([]);
+  const [bookSearch, setBookSearch] = useState("");
+  const [selectedBookIds, setSelectedBookIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setUserId(user?.id ?? null);
+    });
+    supabase
+      .from("books")
+      .select("id, title")
+      .order("title", { ascending: true })
+      .then(({ data }) => {
+        if (data) setAllBooks(data as BookOption[]);
+      });
+  }, [supabase]);
+
+  const toggleLabel = (label: string) => {
+    setSelectedLabels((prev) =>
+      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]
+    );
+  };
+
+  const toggleBook = (bookId: string) => {
+    setSelectedBookIds((prev) =>
+      prev.includes(bookId) ? prev.filter((id) => id !== bookId) : [...prev, bookId]
+    );
+  };
+
+  const filteredBooks = useMemo(() => {
+    const q = bookSearch.trim().toLowerCase();
+    if (!q) return allBooks.slice(0, 20);
+    return allBooks.filter((b) => b.title.toLowerCase().includes(q)).slice(0, 25);
+  }, [allBooks, bookSearch]);
+
+  const selectedBooks = useMemo(
+    () => allBooks.filter((b) => selectedBookIds.includes(b.id)),
+    [allBooks, selectedBookIds]
+  );
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.[0]) {
+      const file = e.target.files[0];
+      setPhotoFile(file);
+      setPhotoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+
+    const name = (fd.get("name") as string)?.trim();
+    const submitterEmail = (fd.get("submitter_email") as string)?.trim();
+
+    if (!name || !submitterEmail) {
+      setError("Name and email are required.");
+      setLoading(false);
+      return;
+    }
+
+    if (selectedLabels.length === 0) {
+      setError("Please select at least one role label.");
+      setLoading(false);
+      return;
+    }
+
+    let photoUrl = ((fd.get("photo_url") as string) || "").trim() || null;
+
+    try {
+      if (photoFile && userId) {
+        const ext = photoFile.name.split(".").pop() || "jpg";
+        const fileName = `community-${Math.random().toString(36).slice(2, 14)}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("community-photos")
+          .upload(fileName, photoFile);
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage
+          .from("community-photos")
+          .getPublicUrl(fileName);
+        photoUrl = pub.publicUrl;
+      } else if (photoFile && !userId) {
+        throw new Error(
+          "Sign in to upload a profile photo, or paste a photo URL instead."
+        );
+      }
+
+      const { data: inserted, error: insertError } = await supabase
+        .from("community_profiles")
+        .insert({
+          name,
+          role_labels: selectedLabels,
+          bio: ((fd.get("bio") as string) || "").trim() || null,
+          photo_url: photoUrl,
+          instagram_url: ((fd.get("instagram_url") as string) || "").trim() || null,
+          youtube_url: ((fd.get("youtube_url") as string) || "").trim() || null,
+          twitter_url: ((fd.get("twitter_url") as string) || "").trim() || null,
+          facebook_url: ((fd.get("facebook_url") as string) || "").trim() || null,
+          website_url: ((fd.get("website_url") as string) || "").trim() || null,
+          mentioned_books: ((fd.get("mentioned_books") as string) || "").trim() || null,
+          submitter_email: submitterEmail,
+          submitter_user_id: userId,
+          status: "pending",
+        })
+        .select("id")
+        .single();
+
+      if (insertError) throw insertError;
+
+      if (inserted?.id && selectedBookIds.length > 0) {
+        const rows = selectedBookIds.map((bookId) => ({
+          profile_id: inserted.id,
+          book_id: bookId,
+        }));
+        const { error: linkError } = await supabase
+          .from("community_profile_books")
+          .insert(rows);
+        if (linkError) throw linkError;
+      }
+
+      setDone(true);
+      form.reset();
+      setSelectedLabels([]);
+      setSelectedBookIds([]);
+      setPhotoFile(null);
+      setPhotoPreview(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not submit profile.";
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (done) {
+    return (
+      <div className="bg-white border border-gray-200 rounded-2xl p-8 md:p-10 shadow-sm text-center space-y-4">
+        <div className="w-12 h-12 rounded-full bg-green-100 text-green-700 flex items-center justify-center mx-auto">
+          <Check className="w-6 h-6" />
+        </div>
+        <h2 className="font-lora text-2xl font-bold text-foreground">
+          Profile submitted for review
+        </h2>
+        <p className="text-sm text-muted max-w-md mx-auto">
+          Thank you! Our team will review your submission in the admin panel. Once approved, your community profile page will be live on Booklu.
+        </p>
+        <button
+          type="button"
+          onClick={() => setDone(false)}
+          className="inline-flex items-center justify-center bg-brand text-white px-6 py-2.5 rounded-xl text-sm font-medium hover:bg-brand/90 transition-colors"
+        >
+          Submit another profile
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-6"
+    >
+      {error && (
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {/* Role Labels */}
+      <div>
+        <span className={labelClass}>
+          Role / Labels <span className="text-red-500">*</span>
+        </span>
+        <p className="text-xs text-muted mb-3">
+          Select one or more roles that describe your work with books.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {COMMUNITY_LABELS.map((label) => {
+            const active = selectedLabels.includes(label);
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => toggleLabel(label)}
+                className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors ${
+                  active
+                    ? "bg-brand text-white border-brand shadow-sm"
+                    : "bg-white text-foreground border-gray-300 hover:border-brand/60 hover:bg-brand/5"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Name & Email */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label htmlFor="name" className={labelClass}>
+            Full Name <span className="text-red-500">*</span>
+          </label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            required
+            placeholder="Your name or studio name"
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="submitter_email" className={labelClass}>
+            Email <span className="text-red-500">*</span>
+          </label>
+          <input
+            id="submitter_email"
+            name="submitter_email"
+            type="email"
+            required
+            placeholder="you@example.com"
+            className={inputClass}
+          />
+        </div>
+      </div>
+
+      {/* Bio */}
+      <div>
+        <label htmlFor="bio" className={labelClass}>
+          About Yourself
+        </label>
+        <textarea
+          id="bio"
+          name="bio"
+          rows={4}
+          placeholder="Write about your experience, style, and work in books..."
+          className={inputClass}
+        />
+      </div>
+
+      {/* Photo */}
+      <div className="space-y-3">
+        <span className={labelClass}>Profile Photo</span>
+        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+          {photoPreview && (
+            <div className="w-20 h-20 rounded-xl overflow-hidden border border-gray-200 shrink-0 bg-gray-100">
+              <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+            </div>
+          )}
+          <div className="flex-1 w-full space-y-2">
+            {userId ? (
+              <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-foreground hover:bg-gray-50 cursor-pointer">
+                <Upload className="w-4 h-4 text-brand" />
+                Upload Photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
+              </label>
+            ) : (
+              <p className="text-xs text-muted">
+                Sign in to upload a photo directly, or paste an image URL below.
+              </p>
+            )}
+            <input
+              name="photo_url"
+              type="url"
+              placeholder="Or paste profile photo URL (https://...)"
+              className={inputClass}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Social Links */}
+      <div className="space-y-3 pt-2 border-t border-gray-100">
+        <span className={labelClass}>Social Links</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input
+            name="instagram_url"
+            type="url"
+            placeholder="Instagram URL"
+            className={inputClass}
+          />
+          <input
+            name="youtube_url"
+            type="url"
+            placeholder="YouTube URL"
+            className={inputClass}
+          />
+          <input
+            name="twitter_url"
+            type="url"
+            placeholder="Twitter / X URL"
+            className={inputClass}
+          />
+          <input
+            name="facebook_url"
+            type="url"
+            placeholder="Facebook URL"
+            className={inputClass}
+          />
+          <input
+            name="website_url"
+            type="url"
+            placeholder="Website / Portfolio URL"
+            className={`${inputClass} sm:col-span-2`}
+          />
+        </div>
+      </div>
+
+      {/* Books Worked On */}
+      <div className="space-y-3 pt-2 border-t border-gray-100">
+        <span className={labelClass}>Books You Worked On</span>
+        <p className="text-xs text-muted">
+          Search and link books already on Booklu, and/or mention book names below.
+        </p>
+
+        {selectedBooks.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {selectedBooks.map((book) => (
+              <span
+                key={book.id}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-medium"
+              >
+                {book.title}
+                <button
+                  type="button"
+                  onClick={() => toggleBook(book.id)}
+                  className="hover:text-brand/70"
+                  aria-label={`Remove ${book.title}`}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="relative">
+          <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={bookSearch}
+            onChange={(e) => setBookSearch(e.target.value)}
+            placeholder="Search Booklu catalog by book title..."
+            className={`${inputClass} pl-10`}
+          />
+        </div>
+
+        <div className="max-h-44 overflow-y-auto border border-gray-200 rounded-xl divide-y divide-gray-100 bg-gray-50/50">
+          {filteredBooks.length === 0 ? (
+            <p className="p-3 text-xs text-muted text-center">No matching books found.</p>
+          ) : (
+            filteredBooks.map((book) => {
+              const checked = selectedBookIds.includes(book.id);
+              return (
+                <button
+                  key={book.id}
+                  type="button"
+                  onClick={() => toggleBook(book.id)}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs sm:text-sm hover:bg-white transition-colors"
+                >
+                  <span className="truncate font-medium text-foreground">{book.title}</span>
+                  <span
+                    className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                      checked
+                        ? "bg-brand border-brand text-white"
+                        : "border-gray-300 bg-white"
+                    }`}
+                  >
+                    {checked && <Check className="w-3.5 h-3.5" />}
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="mentioned_books" className={labelClass}>
+            Mention Book Names (optional)
+          </label>
+          <textarea
+            id="mentioned_books"
+            name="mentioned_books"
+            rows={2}
+            placeholder="List any book titles you worked on (especially if not listed above)..."
+            className={inputClass}
+          />
+        </div>
+      </div>
+
+      <div className="pt-2">
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-brand text-white font-medium py-3.5 rounded-xl hover:bg-brand/90 transition-colors shadow-sm disabled:opacity-60"
+        >
+          {loading ? "Submitting..." : "Submit Profile for Approval"}
+        </button>
+      </div>
+    </form>
+  );
+}

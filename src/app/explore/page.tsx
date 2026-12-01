@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import PromotionSection from "@/components/PromotionSection";
 import { getBookUrl } from "@/utils/bookUrl";
 import { formatBookAuthors, authorSelectQuery } from "@/utils/author";

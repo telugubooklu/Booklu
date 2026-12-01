@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/utils/db/client";
 
 export default function SectionForm({ section }: { section?: any }) {
   const router = useRouter();

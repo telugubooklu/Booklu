@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Globe } from "lucide-react";
 import { FaFacebook, FaInstagram, FaYoutube, FaTwitter } from "react-icons/fa";
 import { updateProfile } from "./actions";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/utils/db/client";
 
 export default function ProfileCard({ profile, userId, totalReviews = 0 }: { profile: any, userId: string, totalReviews?: number }) {
   const [isEditing, setIsEditing] = useState(false);

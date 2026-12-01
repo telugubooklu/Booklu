@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import { getBookUrl } from "@/utils/bookUrl";
 
 function StarIcon({ filled }: { filled: boolean }) {

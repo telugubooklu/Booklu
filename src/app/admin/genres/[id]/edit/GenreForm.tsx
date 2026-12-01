@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/utils/db/client";
 import { Upload } from "lucide-react";
 
 export default function GenreForm({ genre }: { genre: any }) {

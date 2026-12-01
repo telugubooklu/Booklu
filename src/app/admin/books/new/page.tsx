@@ -1,4 +1,4 @@
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import BookForm from "../BookForm";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";

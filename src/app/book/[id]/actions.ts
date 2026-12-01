@@ -1,6 +1,6 @@
 "use server"
 
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import { revalidatePath } from "next/cache";
 
 export async function updateBookshelfStatus(bookId: string, status: string) {

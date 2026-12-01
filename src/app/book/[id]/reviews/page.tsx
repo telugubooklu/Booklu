@@ -1,6 +1,6 @@
 import { ChevronLeft, Star } from "lucide-react";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 
 export default async function AllReviewsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

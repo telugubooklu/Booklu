@@ -1,4 +1,4 @@
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import { notFound } from "next/navigation";
 import GenreForm from "./GenreForm";
 import Link from "next/link";

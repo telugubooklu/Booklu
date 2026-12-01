@@ -1,6 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import RateForm from "./RateForm";
 
 export default async function RateBookPage({ params }: { params: Promise<{ id: string }> }) {

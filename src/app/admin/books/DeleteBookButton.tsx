@@ -3,7 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/utils/db/client";
 
 export default function DeleteBookButton({ bookId }: { bookId: string }) {
   const router = useRouter();

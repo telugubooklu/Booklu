@@ -1,4 +1,4 @@
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import Link from "next/link";
 import { Plus, Edit, Trash2, RefreshCw } from "lucide-react";
 import { revalidatePath } from "next/cache";

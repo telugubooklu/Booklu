@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import BookSlider from "@/components/BookSlider";
 import PromotionSection from "@/components/PromotionSection";
 import { shouldUnoptimizeImage } from "@/utils/image";

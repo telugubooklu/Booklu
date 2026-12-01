@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Globe } from "lucide-react";
 import { ArrowRight, ChevronLeft, Star } from "lucide-react";
 import { FaFacebook, FaInstagram, FaYoutube, FaTwitter } from "react-icons/fa";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import { notFound } from "next/navigation";
 import { getBookUrl } from "@/utils/bookUrl";
 

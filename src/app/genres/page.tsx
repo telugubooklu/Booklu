@@ -1,4 +1,4 @@
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import { Search } from "lucide-react";
 import BookSlider from "@/components/BookSlider";
 import PromotionSection from "@/components/PromotionSection";

@@ -1,4 +1,4 @@
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SubmissionStatusSelect from "../SubmissionStatusSelect";

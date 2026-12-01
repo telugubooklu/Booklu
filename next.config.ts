@@ -5,12 +5,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "adqphhkofododejcxvks.supabase.co",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
         hostname: "media.newindianexpress.com",
         port: "",
         pathname: "/**",

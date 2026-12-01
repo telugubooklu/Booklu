@@ -1,4 +1,4 @@
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import Navbar from "./Navbar";
 
 export default async function NavbarServer() {

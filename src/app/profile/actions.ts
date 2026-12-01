@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/db/server'
 
 function isValidPlatformUrl(value: string, allowedDomains: string[]) {
   if (!value) return true

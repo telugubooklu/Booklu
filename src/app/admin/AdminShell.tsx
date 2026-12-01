@@ -14,6 +14,7 @@ import {
   Menu,
   MessageSquareMore,
   MonitorSmartphone,
+  UserCheck,
   Users,
   X,
 } from "lucide-react";
@@ -40,6 +41,7 @@ const primaryNav: NavItem[] = [
   { href: "/admin/book-submissions", label: "Book submissions", icon: Inbox },
   { href: "/admin/authors", label: "Authors", icon: Users },
   { href: "/admin/publishers", label: "Publishers", icon: Building },
+  { href: "/admin/community", label: "Community", icon: UserCheck },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {

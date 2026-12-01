@@ -1,4 +1,4 @@
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import Link from "next/link";
 import { Inbox, ChevronRight } from "lucide-react";
 import SubmissionStatusSelect from "./SubmissionStatusSelect";

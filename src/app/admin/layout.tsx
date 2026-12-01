@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import AdminSearchBar from "./AdminSearchBar";
 import AdminShell from "./AdminShell";
 

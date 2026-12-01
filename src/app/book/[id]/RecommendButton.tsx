@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/utils/db/client";
 import { useRouter } from "next/navigation";
 
 export default function RecommendButton({ 

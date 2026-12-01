@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, Star } from "lucide-react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import { getBookUrl } from "@/utils/bookUrl";
 
 export default async function ProfileReviewsPage() {

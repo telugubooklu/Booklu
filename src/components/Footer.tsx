@@ -13,6 +13,7 @@ export default function Footer() {
             <h4 className="text-white font-medium mb-4">Help Us</h4>
             <p><Link href="/request-changes" className="hover:text-white">Feedback</Link></p>
             <p><Link href="/submit-book" className="hover:text-white">Submit a Book</Link></p>
+            <p><Link href="/community/apply" className="hover:text-white">Join Community</Link></p>
           </div>
           <div className="space-y-3">
             <h4 className="text-white font-medium mb-4">Explore</h4>

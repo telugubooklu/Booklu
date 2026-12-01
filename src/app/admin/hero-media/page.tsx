@@ -1,4 +1,4 @@
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import HeroMediaForm from "./HeroMediaForm";
 
 export default async function HeroMediaPage() {

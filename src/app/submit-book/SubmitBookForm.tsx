@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/utils/db/client";
 import { Plus, Trash2, Upload } from "lucide-react";
 
 type BuyLinkRow = { url: string; label: string };

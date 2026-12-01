@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/utils/db/client";
 import { updateBookshelfStatus } from "./actions";
 
 export default function BookshelfDropdown({ bookId, hasBuyLink, initialStatus }: { bookId: string, hasBuyLink: boolean, initialStatus?: string }) {

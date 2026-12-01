@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import BookSlider from "@/components/BookSlider";
 import ProfileCard from "./ProfileCard";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@/utils/db/server";
 import { redirect } from "next/navigation";
 import { getBookUrl } from "@/utils/bookUrl";
 import { formatBookAuthors, authorSelectQuery } from "@/utils/author";

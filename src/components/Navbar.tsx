@@ -3,7 +3,7 @@
 import { Menu, Search, User, X } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { type User as SupabaseUser } from "@supabase/supabase-js";
+type SupabaseUser = { id: string; email: string | null };
 import { logout } from "@/app/auth/actions";
 import { useState } from "react";
 import { shouldUnoptimizeImage } from "@/utils/image";
@@ -17,6 +17,7 @@ export default function Navbar({ user, profile }: { user: SupabaseUser | null, p
     { href: "/authors", label: "Authors" },
     { href: "/publishers", label: "Publishers" },
     { href: "/genres", label: "Genres" },
+    { href: "/community", label: "Community" },
   ];
 
   return (

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/utils/db/client";
 import { Plus, Trash2, Upload, ArrowUp, ArrowDown } from "lucide-react";
 
 export default function BookForm({ 
