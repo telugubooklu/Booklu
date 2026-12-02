@@ -116,9 +116,10 @@ export default function CommunityApplyForm() {
         );
       }
 
-      const { data: inserted, error: insertError } = await supabase
-        .from("community_profiles")
-        .insert({
+      const res = await fetch("/api/community/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           name,
           role_labels: selectedLabels,
           bio: ((fd.get("bio") as string) || "").trim() || null,
@@ -130,23 +131,17 @@ export default function CommunityApplyForm() {
           website_url: ((fd.get("website_url") as string) || "").trim() || null,
           mentioned_books: ((fd.get("mentioned_books") as string) || "").trim() || null,
           submitter_email: submitterEmail,
-          submitter_user_id: userId,
-          status: "pending",
-        })
-        .select("id")
-        .single();
+          book_ids: selectedBookIds,
+        }),
+      });
 
-      if (insertError) throw insertError;
-
-      if (inserted?.id && selectedBookIds.length > 0) {
-        const rows = selectedBookIds.map((bookId) => ({
-          profile_id: inserted.id,
-          book_id: bookId,
-        }));
-        const { error: linkError } = await supabase
-          .from("community_profile_books")
-          .insert(rows);
-        if (linkError) throw linkError;
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          typeof payload?.error === "string"
+            ? payload.error
+            : "Could not submit profile."
+        );
       }
 
       setDone(true);
@@ -156,7 +151,15 @@ export default function CommunityApplyForm() {
       setPhotoFile(null);
       setPhotoPreview(null);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Could not submit profile.";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" &&
+              err !== null &&
+              "message" in err &&
+              typeof (err as { message: unknown }).message === "string"
+            ? (err as { message: string }).message
+            : "Could not submit profile.";
       setError(msg);
     } finally {
       setLoading(false);
