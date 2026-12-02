@@ -180,7 +180,14 @@ export default function CommunityApplyForm() {
         </p>
         <button
           type="button"
-          onClick={() => setDone(false)}
+          onClick={() => {
+            setDone(false);
+            setSelectedLabels([]);
+            setPhotoFile(null);
+            setPhotoPreview(null);
+            setSelectedBookIds([]);
+            setBookSearch("");
+          }}
           className="inline-flex items-center justify-center bg-brand text-white px-6 py-2.5 rounded-xl text-sm font-medium hover:bg-brand/90 transition-colors"
         >
           Submit another profile
@@ -301,7 +308,7 @@ export default function CommunityApplyForm() {
             )}
             <input
               name="photo_url"
-              type="url"
+              type="text"
               placeholder="Or paste profile photo URL (https://...)"
               className={inputClass}
             />

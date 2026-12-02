@@ -168,7 +168,13 @@ export default function CommunityProfileForm({
       router.push("/admin/community");
       router.refresh();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to save profile.");
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err
+            ? String((err as { message: unknown }).message)
+            : "Failed to save profile.";
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -280,9 +286,10 @@ export default function CommunityProfileForm({
           <label className={labelClass}>Photo URL</label>
           <input
             name="photo_url"
-            type="url"
+            type="text"
             defaultValue={profile?.photo_url || ""}
-            placeholder="https://..."
+            onChange={(e) => setPhotoPreview(e.target.value.trim() || null)}
+            placeholder="https://... or /uploads/..."
             className={inputClass}
           />
         </div>
