@@ -130,6 +130,11 @@ export default function CommunityApplyForm() {
           facebook_url: ((fd.get("facebook_url") as string) || "").trim() || null,
           website_url: ((fd.get("website_url") as string) || "").trim() || null,
           mentioned_books: ((fd.get("mentioned_books") as string) || "").trim() || null,
+          pricing: ((fd.get("pricing") as string) || "").trim() || null,
+          completion_time: ((fd.get("completion_time") as string) || "").trim() || null,
+          revision_policy: ((fd.get("revision_policy") as string) || "").trim() || null,
+          final_deliverables: ((fd.get("final_deliverables") as string) || "").trim() || null,
+          customer_requirements: ((fd.get("customer_requirements") as string) || "").trim() || null,
           submitter_email: submitterEmail,
           book_ids: selectedBookIds,
         }),
@@ -349,6 +354,93 @@ export default function CommunityApplyForm() {
             type="url"
             placeholder="Website / Portfolio URL"
             className={`${inputClass} sm:col-span-2`}
+          />
+        </div>
+      </div>
+
+      {/* Service Details */}
+      <div className="space-y-4 pt-2 border-t border-gray-100">
+        <div>
+          <h3 className="font-lora text-lg font-bold text-foreground">Service Details</h3>
+          <p className="text-xs text-muted mt-0.5">
+            Optional details to help authors and publishers understand your workflow and pricing.
+          </p>
+        </div>
+
+        <div>
+          <label htmlFor="pricing" className={labelClass}>
+            Pricing
+          </label>
+          <p className="text-xs text-muted mb-1.5">
+            Mention your service charges, starting price, pricing structure, or whether you provide custom quotations.
+          </p>
+          <textarea
+            id="pricing"
+            name="pricing"
+            rows={2}
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="completion_time" className={labelClass}>
+            Project Completion Time
+          </label>
+          <p className="text-xs text-muted mb-1.5">
+            Provide the estimated time required to complete a project or deliver the service.
+          </p>
+          <textarea
+            id="completion_time"
+            name="completion_time"
+            rows={2}
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="revision_policy" className={labelClass}>
+            Revision Policy
+          </label>
+          <p className="text-xs text-muted mb-1.5">
+            Explain the number of revisions included in your service and whether additional revisions involve extra charges.
+          </p>
+          <textarea
+            id="revision_policy"
+            name="revision_policy"
+            rows={2}
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="final_deliverables" className={labelClass}>
+            Final Deliverables
+          </label>
+          <p className="text-xs text-muted mb-1.5">
+            Specify what the customer will receive after the service is completed.
+          </p>
+          <textarea
+            id="final_deliverables"
+            name="final_deliverables"
+            rows={2}
+            placeholder="e.g. Print-ready PDF, editable source files, final review, promotional posts, etc."
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="customer_requirements" className={labelClass}>
+            Customer Requirements
+          </label>
+          <p className="text-xs text-muted mb-1.5">
+            Mention the documents, files, information, references, or other materials customers need to provide before the project begins.
+          </p>
+          <textarea
+            id="customer_requirements"
+            name="customer_requirements"
+            rows={2}
+            placeholder="e.g. Manuscript file, book specifications, design references, book copy, project details, etc."
+            className={inputClass}
           />
         </div>
       </div>

@@ -73,10 +73,15 @@ export async function POST(req: Request) {
         facebook_url,
         website_url,
         mentioned_books,
+        pricing,
+        completion_time,
+        revision_policy,
+        final_deliverables,
+        customer_requirements,
         submitter_email,
         submitter_user_id,
         status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'pending')
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, 'pending')
       RETURNING id`,
       [
         name,
@@ -89,6 +94,11 @@ export async function POST(req: Request) {
         cleanOptionalString(body.facebook_url),
         cleanOptionalString(body.website_url),
         cleanOptionalString(body.mentioned_books),
+        cleanOptionalString(body.pricing),
+        cleanOptionalString(body.completion_time),
+        cleanOptionalString(body.revision_policy),
+        cleanOptionalString(body.final_deliverables),
+        cleanOptionalString(body.customer_requirements),
         submitterEmail,
         sessionUser?.id ?? null,
       ]

@@ -100,8 +100,19 @@ export default function SubmitBookForm() {
         submitter_user_id: userId,
       };
 
-      const { error: insErr } = await supabase.from("book_submissions").insert(row);
-      if (insErr) throw insErr;
+      const res = await fetch("/api/book-submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(row),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          typeof payload?.error === "string"
+            ? payload.error
+            : "Something went wrong. Please try again."
+        );
+      }
 
       setDone(true);
       form.reset();
@@ -109,7 +120,15 @@ export default function SubmitBookForm() {
       setCoverFile(null);
       setCoverPreview(null);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Something went wrong. Please try again.";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" &&
+              err !== null &&
+              "message" in err &&
+              typeof (err as { message: unknown }).message === "string"
+            ? (err as { message: string }).message
+            : "Something went wrong. Please try again.";
       setError(msg);
     } finally {
       setLoading(false);
@@ -238,7 +257,7 @@ export default function SubmitBookForm() {
               <input
                 id="cover_image_url"
                 name="cover_image_url"
-                type="url"
+                type="text"
                 className={inputClass}
                 placeholder="https://…"
               />

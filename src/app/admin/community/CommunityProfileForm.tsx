@@ -124,6 +124,11 @@ export default function CommunityProfileForm({
         facebook_url: ((fd.get("facebook_url") as string) || "").trim() || null,
         website_url: ((fd.get("website_url") as string) || "").trim() || null,
         mentioned_books: ((fd.get("mentioned_books") as string) || "").trim() || null,
+        pricing: ((fd.get("pricing") as string) || "").trim() || null,
+        completion_time: ((fd.get("completion_time") as string) || "").trim() || null,
+        revision_policy: ((fd.get("revision_policy") as string) || "").trim() || null,
+        final_deliverables: ((fd.get("final_deliverables") as string) || "").trim() || null,
+        customer_requirements: ((fd.get("customer_requirements") as string) || "").trim() || null,
         submitter_email: ((fd.get("submitter_email") as string) || "").trim() || null,
         status: (fd.get("status") as string) || "approved",
         display_order: displayOrder,
@@ -360,6 +365,60 @@ export default function CommunityProfileForm({
             defaultValue={profile?.website_url || ""}
             className={`${inputClass} sm:col-span-2`}
           />
+        </div>
+      </div>
+
+      {/* Service Details */}
+      <div className="space-y-4 pt-2 border-t border-gray-100">
+        <span className={labelClass}>Service Details (Optional)</span>
+        <div className="space-y-3">
+          <div>
+            <label className={labelClass}>Pricing</label>
+            <textarea
+              name="pricing"
+              rows={2}
+              defaultValue={profile?.pricing || ""}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Project Completion Time</label>
+            <textarea
+              name="completion_time"
+              rows={2}
+              defaultValue={profile?.completion_time || ""}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Revision Policy</label>
+            <textarea
+              name="revision_policy"
+              rows={2}
+              defaultValue={profile?.revision_policy || ""}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Final Deliverables</label>
+            <textarea
+              name="final_deliverables"
+              rows={2}
+              defaultValue={profile?.final_deliverables || ""}
+              placeholder="e.g. Print-ready PDF, editable source files, final review, promotional posts, etc."
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Customer Requirements</label>
+            <textarea
+              name="customer_requirements"
+              rows={2}
+              defaultValue={profile?.customer_requirements || ""}
+              placeholder="e.g. Manuscript file, book specifications, design references, book copy, project details, etc."
+              className={inputClass}
+            />
+          </div>
         </div>
       </div>
 

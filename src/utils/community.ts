@@ -26,6 +26,11 @@ export interface CommunityProfile {
   facebook_url: string | null;
   website_url: string | null;
   mentioned_books: string | null;
+  pricing: string | null;
+  completion_time: string | null;
+  revision_policy: string | null;
+  final_deliverables: string | null;
+  customer_requirements: string | null;
   submitter_email: string | null;
   submitter_user_id: string | null;
   status: "pending" | "approved" | "rejected" | string;

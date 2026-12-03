@@ -181,6 +181,72 @@ export default async function CommunityProfilePage({
           </div>
         </section>
 
+        {(profile.pricing ||
+          profile.completion_time ||
+          profile.revision_policy ||
+          profile.final_deliverables ||
+          profile.customer_requirements) && (
+          <section className="mb-10 md:mb-12">
+            <div className="bg-white border border-gray-200 rounded-xl p-5 md:p-7 shadow-sm space-y-5">
+              <h2 className="font-bold text-foreground text-[15px] border-b border-gray-100 pb-2">
+                Service Details
+              </h2>
+              <dl className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {profile.pricing && (
+                  <div>
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#8A3B43] mb-1">
+                      Pricing
+                    </dt>
+                    <dd className="text-[13px] md:text-[14px] text-foreground/85 leading-relaxed whitespace-pre-wrap font-medium">
+                      {profile.pricing}
+                    </dd>
+                  </div>
+                )}
+                {profile.completion_time && (
+                  <div>
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#8A3B43] mb-1">
+                      Project Completion Time
+                    </dt>
+                    <dd className="text-[13px] md:text-[14px] text-foreground/85 leading-relaxed whitespace-pre-wrap font-medium">
+                      {profile.completion_time}
+                    </dd>
+                  </div>
+                )}
+                {profile.revision_policy && (
+                  <div>
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#8A3B43] mb-1">
+                      Revision Policy
+                    </dt>
+                    <dd className="text-[13px] md:text-[14px] text-foreground/85 leading-relaxed whitespace-pre-wrap font-medium">
+                      {profile.revision_policy}
+                    </dd>
+                  </div>
+                )}
+                {profile.final_deliverables && (
+                  <div>
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#8A3B43] mb-1">
+                      Final Deliverables
+                    </dt>
+                    <dd className="text-[13px] md:text-[14px] text-foreground/85 leading-relaxed whitespace-pre-wrap font-medium">
+                      {profile.final_deliverables}
+                    </dd>
+                  </div>
+                )}
+                {profile.customer_requirements && (
+                  <div className="md:col-span-2">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[#8A3B43] mb-1">
+                      Customer Requirements
+                    </dt>
+                    <dd className="text-[13px] md:text-[14px] text-foreground/85 leading-relaxed whitespace-pre-wrap font-medium">
+                      {profile.customer_requirements}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </section>
+        )}
+
         <section>
           <div className="mb-5 md:mb-6">
             <h2 className="font-lora text-xl sm:text-[22px] md:text-2xl text-foreground font-bold tracking-tight mb-1">
