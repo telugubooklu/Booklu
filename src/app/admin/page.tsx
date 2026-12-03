@@ -76,6 +76,9 @@ export default async function AdminDashboard() {
         <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
           <h2 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
           <div className="space-y-3">
+            <Link href="/admin/analytics" className="block w-full py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">
+              Website Analytics
+            </Link>
             <Link href="/admin/books" className="block w-full py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">
               Manage Books
             </Link>

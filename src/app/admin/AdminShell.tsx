@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   BookOpen,
   Building,
   Database,
@@ -32,6 +33,7 @@ type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
 
 const primaryNav: NavItem[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/sections", label: "Home Sections", icon: LayoutTemplate },
   { href: "/admin/genres", label: "Genres", icon: Database },
   { href: "/admin/books", label: "Books", icon: BookOpen },
