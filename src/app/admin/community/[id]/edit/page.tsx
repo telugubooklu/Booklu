@@ -3,7 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CommunityProfileForm from "../../CommunityProfileForm";
-import { CommunityProfile } from "@/utils/community";
+import { CommunityProfile, CommunityService } from "@/utils/community";
 
 export default async function EditCommunityProfilePage({
   params,
@@ -28,6 +28,12 @@ export default async function EditCommunityProfilePage({
     .select("book_id")
     .eq("profile_id", id);
 
+  const { data: services } = await supabase
+    .from("community_profile_services")
+    .select("*")
+    .eq("profile_id", id)
+    .order("sort_order", { ascending: true });
+
   const initialBookIds = (linkedBooks || []).map((b) => b.book_id);
 
   return (
@@ -43,6 +49,7 @@ export default async function EditCommunityProfilePage({
       <CommunityProfileForm
         profile={profile as CommunityProfile}
         initialBookIds={initialBookIds}
+        initialServices={(services || []) as CommunityService[]}
       />
     </div>
   );

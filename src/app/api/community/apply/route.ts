@@ -31,6 +31,25 @@ export async function POST(req: Request) {
     )
   );
 
+  const rawServices = Array.isArray(body.services) ? body.services : [];
+  const pricingTypes = new Set(["fixed", "starting_from", "hourly", "custom_quote"]);
+  const services = rawServices.map((raw) => {
+    const service = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
+    const role = cleanOptionalString(service.role_label);
+    const pricingType = cleanOptionalString(service.pricing_type);
+    return {
+      role_label: role && roleLabels.includes(role) ? role : null,
+      service_name: cleanOptionalString(service.service_name),
+      description: cleanOptionalString(service.description),
+      pricing: cleanOptionalString(service.pricing),
+      pricing_type: pricingType && pricingTypes.has(pricingType) ? pricingType : null,
+      turnaround_time: cleanOptionalString(service.turnaround_time),
+      requirements: cleanOptionalString(service.requirements),
+      deliverables: cleanOptionalString(service.deliverables),
+      notes: cleanOptionalString(service.notes),
+    };
+  });
+
   if (!name || !submitterEmail) {
     return NextResponse.json(
       { error: "Name and email are required." },
@@ -41,6 +60,29 @@ export async function POST(req: Request) {
   if (roleLabels.length === 0) {
     return NextResponse.json(
       { error: "Please select at least one role label." },
+      { status: 400 }
+    );
+  }
+
+  if (services.length === 0 || services.length > 12 || services.some((service) => !service.role_label || !service.service_name || !service.description)) {
+    return NextResponse.json(
+      { error: "Add between 1 and 12 services, each with a selected role, name and description." },
+      { status: 400 }
+    );
+  }
+
+  const serviceFieldLimits: Array<[keyof (typeof services)[number], number]> = [
+    ["service_name", 120],
+    ["description", 1000],
+    ["pricing", 160],
+    ["turnaround_time", 160],
+    ["requirements", 500],
+    ["deliverables", 500],
+    ["notes", 1000],
+  ];
+  if (services.some((service) => serviceFieldLimits.some(([field, limit]) => (service[field]?.length || 0) > limit))) {
+    return NextResponse.json(
+      { error: "One or more service fields are too long. Shorten them and try again." },
       { status: 400 }
     );
   }
@@ -66,6 +108,7 @@ export async function POST(req: Request) {
         name,
         role_labels,
         bio,
+        background,
         photo_url,
         instagram_url,
         youtube_url,
@@ -81,12 +124,13 @@ export async function POST(req: Request) {
         submitter_email,
         submitter_user_id,
         status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, 'pending')
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, 'pending')
       RETURNING id`,
       [
         name,
         roleLabels,
         cleanOptionalString(body.bio),
+        cleanOptionalString(body.background),
         cleanOptionalString(body.photo_url),
         cleanOptionalString(body.instagram_url),
         cleanOptionalString(body.youtube_url),
@@ -105,6 +149,18 @@ export async function POST(req: Request) {
     );
 
     const profileId = rows[0]?.id;
+
+    if (profileId) {
+      for (const [sortOrder, service] of services.entries()) {
+        await client.query(
+          `INSERT INTO public.community_profile_services (
+            profile_id, role_label, service_name, description, pricing, pricing_type,
+            turnaround_time, requirements, deliverables, notes, sort_order
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+          [profileId, service.role_label, service.service_name, service.description, service.pricing, service.pricing_type, service.turnaround_time, service.requirements, service.deliverables, service.notes, sortOrder]
+        );
+      }
+    }
 
     if (profileId && bookIds.length > 0) {
       await client.query(
