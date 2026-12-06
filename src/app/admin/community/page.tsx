@@ -19,19 +19,15 @@ export default async function AdminCommunityPage({
 
   const supabase = await createClient();
 
-  let query = supabase
-    .from("community_profiles")
-    .select("*")
-    .order("display_order", { ascending: true, nullsFirst: false })
-    .order("created_at", { ascending: false });
-
-  if (statusFilter !== "all") {
-    query = query.eq("status", statusFilter);
-  }
-
-  const { data: rows, error } = await query;
+  const { data: rows, error } = await supabase.rpc(
+    "get_community_profiles_for_admin",
+    { p_profile_id: null }
+  );
 
   let list = (rows as CommunityProfile[]) || [];
+  if (statusFilter !== "all") {
+    list = list.filter((profile) => profile.status === statusFilter);
+  }
   if (labelFilter !== "all") {
     list = list.filter(
       (r) => Array.isArray(r.role_labels) && r.role_labels.includes(labelFilter)
@@ -70,8 +66,7 @@ export default async function AdminCommunityPage({
 
       {error && (
         <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          Could not load community profiles. Make sure{" "}
-          <code className="font-mono text-xs">supabase_community_profiles.sql</code> has been run.{" "}
+          Could not load community profiles. Make sure the Community Services database migration has been applied.{" "}
           <span className="opacity-80">({error.message})</span>
         </div>
       )}

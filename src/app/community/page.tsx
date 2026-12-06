@@ -1,6 +1,7 @@
 import { createClient } from "@/utils/db/server";
 import Link from "next/link";
 import { Search, UserPlus } from "lucide-react";
+import { FaInstagram } from "react-icons/fa";
 import BookSlider from "@/components/BookSlider";
 import {
   COMMUNITY_LABELS,
@@ -24,27 +25,36 @@ export default async function CommunityPage({
 }) {
   const params = await searchParams;
   const rawQ = params.q?.trim() || "";
-  const supabase = await createClient();
+  let approvedProfiles: CommunityProfile[] = [];
 
-  let query = supabase
-    .from("community_profiles")
-    .select("*")
-    .eq("status", "approved");
+  if (process.env.NODE_ENV === "development" && process.env.BOOKLU_COMMUNITY_DEMO_MODE === "true") {
+    const { DEVELOPMENT_COMMUNITY_DEMOS } = await import("@/lib/developmentCommunityDemo");
+    const demos = DEVELOPMENT_COMMUNITY_DEMOS.map((demo) => demo.profile);
+    const search = rawQ.toLocaleLowerCase();
+    approvedProfiles = search
+      ? demos.filter((profile) => profile.name.toLocaleLowerCase().includes(search))
+      : demos;
+  } else {
+    const supabase = await createClient();
+    let query = supabase
+      .from("community_public_profiles")
+      .select("*");
 
-  if (rawQ) {
-    const safeQ = rawQ.replace(/[%_,()]/g, "").trim();
-    if (safeQ) {
-      query = query.ilike("name", `%${safeQ}%`);
+    if (rawQ) {
+      const safeQ = rawQ.replace(/[%_,()]/g, "").trim();
+      if (safeQ) {
+        query = query.ilike("name", `%${safeQ}%`);
+      }
     }
+
+    const { data: profiles, error } = await query;
+
+    if (error) {
+      console.error("Error fetching community profiles:", error);
+    }
+
+    approvedProfiles = (profiles as CommunityProfile[]) || [];
   }
-
-  const { data: profiles, error } = await query;
-
-  if (error) {
-    console.error("Error fetching community profiles:", error);
-  }
-
-  const approvedProfiles = (profiles as CommunityProfile[]) || [];
 
   const sections = COMMUNITY_LABELS.map((label) => {
     const matching = approvedProfiles.filter(
@@ -145,6 +155,35 @@ export default async function CommunityPage({
           </div>
         )}
       </div>
+
+      <section aria-labelledby="community-consultation-heading" className="max-w-6xl mx-auto w-full px-4 pb-12 md:px-8 md:pb-16">
+        <div className="relative isolate overflow-hidden rounded-3xl bg-[#641D35] px-6 py-8 text-white shadow-[0_18px_45px_rgba(74,20,33,.18)] sm:px-8 sm:py-9 md:px-10 md:py-10">
+          <div aria-hidden="true" className="absolute -right-14 -top-24 -z-10 h-64 w-64 rounded-full border-[36px] border-white/[0.06] sm:right-8 sm:top-[-8rem]" />
+          <div className="grid gap-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-10">
+            <div className="max-w-3xl">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#F0CFB6]">Personal guidance</p>
+              <h2 id="community-consultation-heading" className="font-lora text-2xl font-bold leading-tight sm:text-3xl">
+                Not sure whom to reach out to?
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">
+                Tell us what you&apos;re looking for. We&apos;ll help you find the right professional for your book-related needs.
+              </p>
+              <p className="mt-4 max-w-2xl text-xs leading-relaxed text-[#F6E7DE]/85 sm:text-sm">
+                We&apos;ll understand your requirements and connect you with a suitable affiliated Booklu professional.
+              </p>
+            </div>
+            <a
+              href="https://www.instagram.com/telugubooklu/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2.5 self-start rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#641D35] shadow-md transition-colors hover:bg-[#F8EEE9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#641D35] md:self-center"
+            >
+              <FaInstagram className="h-5 w-5" aria-hidden="true" />
+              Contact Booklu on Instagram
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

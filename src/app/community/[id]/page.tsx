@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   BookMarked,
   BriefcaseBusiness,
-  CheckCircle2,
   ChevronLeft,
   Clock3,
   FileText,
@@ -20,7 +19,6 @@ import {
 } from "lucide-react";
 import { getBookUrl } from "@/utils/bookUrl";
 import { CommunityProfile, CommunityService, formatCommunityLabels } from "@/utils/community";
-import { DEVELOPMENT_COMMUNITY_PREVIEW } from "@/lib/developmentCommunityPreview";
 import { FaFacebook, FaInstagram, FaTwitter, FaYoutube } from "react-icons/fa";
 
 export const dynamic = "force-dynamic";
@@ -57,21 +55,23 @@ export default async function CommunityProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const preview = process.env.NODE_ENV === "development" && id === "preview";
+  const demoMode = process.env.NODE_ENV === "development" && process.env.BOOKLU_COMMUNITY_DEMO_MODE === "true";
   let profile: CommunityProfile;
   let services: CommunityService[] = [];
   let books: CommunityBook[] = [];
 
-  if (preview) {
-    profile = DEVELOPMENT_COMMUNITY_PREVIEW.profile;
-    services = [...DEVELOPMENT_COMMUNITY_PREVIEW.services];
+  if (demoMode) {
+    const { DEVELOPMENT_COMMUNITY_DEMOS } = await import("@/lib/developmentCommunityDemo");
+    const demo = DEVELOPMENT_COMMUNITY_DEMOS.find((entry) => entry.profile.id === id);
+    if (!demo) notFound();
+    profile = demo.profile;
+    services = [...demo.services];
   } else {
     const supabase = await createClient();
     const { data: profileData, error } = await supabase
-      .from("community_profiles")
+      .from("community_public_profiles")
       .select("*")
       .eq("id", id)
-      .eq("status", "approved")
       .single();
     if (error || !profileData) notFound();
     profile = profileData as CommunityProfile;
@@ -120,7 +120,7 @@ export default async function CommunityProfilePage({
           <div className="min-w-0 flex-1 text-center sm:text-left">
             <div className="mb-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <h1 className="font-lora text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-[42px]">{profile.name}</h1>
-              <span title="Reviewed by Booklu" aria-label="Reviewed by Booklu" className="inline-flex text-[#E3A466]"><CheckCircle2 className="h-6 w-6 fill-[#E3A466] stroke-[#4A1421]" /></span>
+              {profile.is_booklu_affiliated && <span className="inline-flex items-center rounded-full bg-[#641D35] px-3 py-1 text-xs font-semibold text-white shadow-sm">Affiliated to Booklu</span>}
             </div>
             <p className="text-sm font-medium leading-relaxed text-[#F5EAE6] sm:text-base">{roles}</p>
             {hasSocials && (

@@ -50,7 +50,9 @@ export interface CommunityProfile {
   final_deliverables: string | null;
   customer_requirements: string | null;
   submitter_email: string | null;
-  submitter_user_id: string | null;
+  submitter_email_public?: boolean;
+  is_booklu_affiliated?: boolean;
+  submitter_user_id?: string | null;
   status: "pending" | "approved" | "rejected" | string;
   display_order: number | null;
   created_at: string;

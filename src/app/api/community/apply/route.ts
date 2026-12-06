@@ -122,9 +122,10 @@ export async function POST(req: Request) {
         final_deliverables,
         customer_requirements,
         submitter_email,
+        submitter_email_public,
         submitter_user_id,
         status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, 'pending')
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, 'pending')
       RETURNING id`,
       [
         name,
@@ -144,6 +145,7 @@ export async function POST(req: Request) {
         cleanOptionalString(body.final_deliverables),
         cleanOptionalString(body.customer_requirements),
         submitterEmail,
+        body.submitter_email_public === true && Boolean(submitterEmail),
         sessionUser?.id ?? null,
       ]
     );

@@ -13,28 +13,28 @@ export default async function EditCommunityProfilePage({
   const { id } = await params;
   const supabase = await createClient();
 
-  const { data: profile, error } = await supabase
-    .from("community_profiles")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const { data: profiles, error } = await supabase.rpc(
+    "get_community_profiles_for_admin",
+    { p_profile_id: id }
+  );
+  const profile = Array.isArray(profiles) ? profiles[0] : profiles;
 
   if (error || !profile) {
     notFound();
   }
 
-  const { data: linkedBooks } = await supabase
+  const { data: linkedBooks, error: linkedBooksError } = await supabase
     .from("community_profile_books")
     .select("book_id")
     .eq("profile_id", id);
 
-  const { data: services } = await supabase
+  const { data: services, error: servicesError } = await supabase
     .from("community_profile_services")
     .select("*")
     .eq("profile_id", id)
     .order("sort_order", { ascending: true });
 
-  const initialBookIds = (linkedBooks || []).map((b) => b.book_id);
+  const initialBookIds = linkedBooksError ? [] : (linkedBooks || []).map((b) => b.book_id);
 
   return (
     <div>
@@ -49,7 +49,10 @@ export default async function EditCommunityProfilePage({
       <CommunityProfileForm
         profile={profile as CommunityProfile}
         initialBookIds={initialBookIds}
-        initialServices={(services || []) as CommunityService[]}
+        initialServices={servicesError ? [] : (services || []) as CommunityService[]}
+        bookLinksLoaded={!linkedBooksError}
+        servicesLoaded={!servicesError}
+        dataLoadError={servicesError?.message || linkedBooksError?.message || null}
       />
     </div>
   );

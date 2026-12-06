@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/utils/db/client";
 import { Check, Search, Upload, X } from "lucide-react";
-import { COMMUNITY_LABELS, CommunityService } from "@/utils/community";
-import CommunityServicesEditor from "@/components/CommunityServicesEditor";
+import { COMMUNITY_LABELS, CommunityLabel, CommunityService } from "@/utils/community";
+import CommunityApplicationServicesEditor from "@/components/CommunityApplicationServicesEditor";
+import { toggleApplicationRole } from "@/utils/communityApplicationServices.mjs";
 
 type BookOption = {
   id: string;
@@ -22,7 +23,7 @@ export default function CommunityApplyForm() {
   const [done, setDone] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
 
-  const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
+  const [selectedLabels, setSelectedLabels] = useState<CommunityLabel[]>([]);
   const [services, setServices] = useState<CommunityService[]>([]);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -44,10 +45,10 @@ export default function CommunityApplyForm() {
       });
   }, [supabase]);
 
-  const toggleLabel = (label: string) => {
-    setSelectedLabels((prev) =>
-      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]
-    );
+  const toggleLabel = (label: CommunityLabel) => {
+    const next = toggleApplicationRole(selectedLabels, services, label);
+    setSelectedLabels(next.selectedRoles);
+    setServices(next.services);
   };
 
   const toggleBook = (bookId: string) => {
@@ -98,7 +99,7 @@ export default function CommunityApplyForm() {
       return;
     }
 
-    if (services.length === 0 || services.some((service) => !service.service_name.trim() || !service.description.trim() || !service.role_label || !selectedLabels.includes(service.role_label))) {
+    if (services.length === 0 || services.some((service) => !service.service_name.trim() || !service.description.trim() || !service.role_label || !selectedLabels.includes(service.role_label as CommunityLabel))) {
       setError("Add at least one service and complete its role, name and description.");
       setLoading(false);
       return;
@@ -151,6 +152,7 @@ export default function CommunityApplyForm() {
           final_deliverables: ((fd.get("final_deliverables") as string) || "").trim() || null,
           customer_requirements: ((fd.get("customer_requirements") as string) || "").trim() || null,
           submitter_email: submitterEmail,
+          submitter_email_public: fd.get("submitter_email_public") === "on",
           book_ids: selectedBookIds,
         }),
       });
@@ -231,10 +233,10 @@ export default function CommunityApplyForm() {
       {/* Role Labels */}
       <div>
         <span className={labelClass}>
-          Role / Labels <span className="text-red-500">*</span>
+          Services you offer <span className="text-red-500">*</span>
         </span>
         <p className="text-xs text-muted mb-3">
-          Select one or more roles that describe your work with books.
+          Select every service role you offer. Each selected role has its own details below.
         </p>
         <div className="flex flex-wrap gap-2">
           {COMMUNITY_LABELS.map((label) => {
@@ -284,6 +286,17 @@ export default function CommunityApplyForm() {
             placeholder="you@example.com"
             className={inputClass}
           />
+          <label className="mt-3 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
+            <input
+              name="submitter_email_public"
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
+            />
+            <span>
+              <strong className="font-semibold text-foreground">Show my email on my public Booklu profile.</strong>{" "}
+              Leave this unchecked to keep it private. You can ask the Booklu team to change this later.
+            </span>
+          </label>
         </div>
       </div>
 
@@ -307,7 +320,7 @@ export default function CommunityApplyForm() {
           <h2 className="font-lora text-xl font-bold text-foreground">Services offered</h2>
           <p className="mt-1 text-sm text-muted">Describe each service separately. Your application will be reviewed by the Booklu team before publication.</p>
         </div>
-        <CommunityServicesEditor services={services} onChange={setServices} roles={COMMUNITY_LABELS} defaultRole={selectedLabels[0] || ""} />
+        <CommunityApplicationServicesEditor services={services} onChange={setServices} roles={selectedLabels} />
       </section>
 
       <section className="space-y-4 border-t border-gray-100 pt-6">
