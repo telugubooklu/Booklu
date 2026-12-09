@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/utils/db/client";
 import { Check, Search, Upload, X } from "lucide-react";
-import { COMMUNITY_LABELS } from "@/utils/community";
+import { COMMUNITY_LABELS, CommunityLabel, CommunityService } from "@/utils/community";
+import CommunityApplicationServicesEditor from "@/components/CommunityApplicationServicesEditor";
+import { toggleApplicationRole } from "@/utils/communityApplicationServices.mjs";
 
 type BookOption = {
   id: string;
@@ -21,7 +23,8 @@ export default function CommunityApplyForm() {
   const [done, setDone] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
 
-  const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
+  const [selectedLabels, setSelectedLabels] = useState<CommunityLabel[]>([]);
+  const [services, setServices] = useState<CommunityService[]>([]);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
@@ -42,10 +45,10 @@ export default function CommunityApplyForm() {
       });
   }, [supabase]);
 
-  const toggleLabel = (label: string) => {
-    setSelectedLabels((prev) =>
-      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]
-    );
+  const toggleLabel = (label: CommunityLabel) => {
+    const next = toggleApplicationRole(selectedLabels, services, label);
+    setSelectedLabels(next.selectedRoles);
+    setServices(next.services);
   };
 
   const toggleBook = (bookId: string) => {
@@ -96,6 +99,12 @@ export default function CommunityApplyForm() {
       return;
     }
 
+    if (services.length === 0 || services.some((service) => !service.service_name.trim() || !service.description.trim() || !service.role_label || !selectedLabels.includes(service.role_label as CommunityLabel))) {
+      setError("Add at least one service and complete its role, name and description.");
+      setLoading(false);
+      return;
+    }
+
     let photoUrl = ((fd.get("photo_url") as string) || "").trim() || null;
 
     try {
@@ -123,6 +132,13 @@ export default function CommunityApplyForm() {
           name,
           role_labels: selectedLabels,
           bio: ((fd.get("bio") as string) || "").trim() || null,
+          background: ((fd.get("background") as string) || "").trim() || null,
+          services: services.map((service) => ({
+            ...service,
+            service_name: service.service_name.trim(),
+            description: service.description.trim(),
+            role_label: service.role_label,
+          })),
           photo_url: photoUrl,
           instagram_url: ((fd.get("instagram_url") as string) || "").trim() || null,
           youtube_url: ((fd.get("youtube_url") as string) || "").trim() || null,
@@ -136,6 +152,7 @@ export default function CommunityApplyForm() {
           final_deliverables: ((fd.get("final_deliverables") as string) || "").trim() || null,
           customer_requirements: ((fd.get("customer_requirements") as string) || "").trim() || null,
           submitter_email: submitterEmail,
+          submitter_email_public: fd.get("submitter_email_public") === "on",
           book_ids: selectedBookIds,
         }),
       });
@@ -152,6 +169,7 @@ export default function CommunityApplyForm() {
       setDone(true);
       form.reset();
       setSelectedLabels([]);
+      setServices([]);
       setSelectedBookIds([]);
       setPhotoFile(null);
       setPhotoPreview(null);
@@ -215,10 +233,10 @@ export default function CommunityApplyForm() {
       {/* Role Labels */}
       <div>
         <span className={labelClass}>
-          Role / Labels <span className="text-red-500">*</span>
+          Services you offer <span className="text-red-500">*</span>
         </span>
         <p className="text-xs text-muted mb-3">
-          Select one or more roles that describe your work with books.
+          Select every service role you offer. Each selected role has its own details below.
         </p>
         <div className="flex flex-wrap gap-2">
           {COMMUNITY_LABELS.map((label) => {
@@ -268,22 +286,56 @@ export default function CommunityApplyForm() {
             placeholder="you@example.com"
             className={inputClass}
           />
+          <label className="mt-3 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
+            <input
+              name="submitter_email_public"
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
+            />
+            <span>
+              <strong className="font-semibold text-foreground">Show my email on my public Booklu profile.</strong>{" "}
+              Leave this unchecked to keep it private. You can ask the Booklu team to change this later.
+            </span>
+          </label>
         </div>
       </div>
 
-      {/* Bio */}
-      <div>
-        <label htmlFor="bio" className={labelClass}>
-          About Yourself
-        </label>
-        <textarea
-          id="bio"
-          name="bio"
-          rows={4}
-          placeholder="Write about your experience, style, and work in books..."
-          className={inputClass}
-        />
-      </div>
+      <section className="space-y-4 border-t border-gray-100 pt-6">
+        <div>
+          <h2 className="font-lora text-xl font-bold text-foreground">About</h2>
+          <p className="mt-1 text-sm text-muted">Introduce yourself and share the experience you bring to your work.</p>
+        </div>
+        <div>
+          <label htmlFor="bio" className={labelClass}>Professional introduction</label>
+          <textarea id="bio" name="bio" rows={4} placeholder="Introduce your work and the kind of book projects you support..." className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="background" className={labelClass}>Background and experience</label>
+          <textarea id="background" name="background" rows={4} placeholder="Share relevant experience, training, languages, or your approach to working with books..." className={inputClass} />
+        </div>
+      </section>
+
+      <section className="space-y-4 border-t border-gray-100 pt-6">
+        <div>
+          <h2 className="font-lora text-xl font-bold text-foreground">Services offered</h2>
+          <p className="mt-1 text-sm text-muted">Describe each service separately. Your application will be reviewed by the Booklu team before publication.</p>
+        </div>
+        <CommunityApplicationServicesEditor services={services} onChange={setServices} roles={selectedLabels} />
+      </section>
+
+      <section className="space-y-4 border-t border-gray-100 pt-6">
+        <div>
+          <h2 className="font-lora text-lg font-bold text-foreground">General service information</h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted">Optional details that apply across your services. Add service-specific details above when they differ.</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div><label htmlFor="pricing" className={labelClass}>General pricing or quote information</label><textarea id="pricing" name="pricing" rows={2} className={inputClass} /></div>
+          <div><label htmlFor="completion_time" className={labelClass}>General turnaround information</label><textarea id="completion_time" name="completion_time" rows={2} className={inputClass} /></div>
+          <div><label htmlFor="revision_policy" className={labelClass}>Revision policy</label><textarea id="revision_policy" name="revision_policy" rows={2} className={inputClass} /></div>
+          <div><label htmlFor="final_deliverables" className={labelClass}>General deliverables</label><textarea id="final_deliverables" name="final_deliverables" rows={2} className={inputClass} /></div>
+          <div className="sm:col-span-2"><label htmlFor="customer_requirements" className={labelClass}>General client requirements</label><textarea id="customer_requirements" name="customer_requirements" rows={2} className={inputClass} /></div>
+        </div>
+      </section>
 
       {/* Photo */}
       <div className="space-y-3">
@@ -354,93 +406,6 @@ export default function CommunityApplyForm() {
             type="url"
             placeholder="Website / Portfolio URL"
             className={`${inputClass} sm:col-span-2`}
-          />
-        </div>
-      </div>
-
-      {/* Service Details */}
-      <div className="space-y-4 pt-2 border-t border-gray-100">
-        <div>
-          <h3 className="font-lora text-lg font-bold text-foreground">Service Details</h3>
-          <p className="text-xs text-muted mt-0.5">
-            Optional details to help authors and publishers understand your workflow and pricing.
-          </p>
-        </div>
-
-        <div>
-          <label htmlFor="pricing" className={labelClass}>
-            Pricing
-          </label>
-          <p className="text-xs text-muted mb-1.5">
-            Mention your service charges, starting price, pricing structure, or whether you provide custom quotations.
-          </p>
-          <textarea
-            id="pricing"
-            name="pricing"
-            rows={2}
-            className={inputClass}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="completion_time" className={labelClass}>
-            Project Completion Time
-          </label>
-          <p className="text-xs text-muted mb-1.5">
-            Provide the estimated time required to complete a project or deliver the service.
-          </p>
-          <textarea
-            id="completion_time"
-            name="completion_time"
-            rows={2}
-            className={inputClass}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="revision_policy" className={labelClass}>
-            Revision Policy
-          </label>
-          <p className="text-xs text-muted mb-1.5">
-            Explain the number of revisions included in your service and whether additional revisions involve extra charges.
-          </p>
-          <textarea
-            id="revision_policy"
-            name="revision_policy"
-            rows={2}
-            className={inputClass}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="final_deliverables" className={labelClass}>
-            Final Deliverables
-          </label>
-          <p className="text-xs text-muted mb-1.5">
-            Specify what the customer will receive after the service is completed.
-          </p>
-          <textarea
-            id="final_deliverables"
-            name="final_deliverables"
-            rows={2}
-            placeholder="e.g. Print-ready PDF, editable source files, final review, promotional posts, etc."
-            className={inputClass}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="customer_requirements" className={labelClass}>
-            Customer Requirements
-          </label>
-          <p className="text-xs text-muted mb-1.5">
-            Mention the documents, files, information, references, or other materials customers need to provide before the project begins.
-          </p>
-          <textarea
-            id="customer_requirements"
-            name="customer_requirements"
-            rows={2}
-            placeholder="e.g. Manuscript file, book specifications, design references, book copy, project details, etc."
-            className={inputClass}
           />
         </div>
       </div>

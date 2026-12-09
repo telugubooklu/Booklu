@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/db/client";
 import { Check, Search, Trash2, Upload, X } from "lucide-react";
-import { COMMUNITY_LABELS, CommunityProfile } from "@/utils/community";
+import { COMMUNITY_LABELS, CommunityProfile, CommunityService } from "@/utils/community";
+import { canSaveCommunityProfile } from "@/utils/communityProfileSaveSafety.mjs";
+import CommunityServicesEditor from "@/components/CommunityServicesEditor";
 
 type BookOption = { id: string; title: string };
 
@@ -15,9 +17,17 @@ const labelClass = "block text-xs font-semibold uppercase tracking-wider text-gr
 export default function CommunityProfileForm({
   profile,
   initialBookIds = [],
+  initialServices = [],
+  bookLinksLoaded = true,
+  servicesLoaded = true,
+  dataLoadError = null,
 }: {
   profile?: CommunityProfile;
   initialBookIds?: string[];
+  initialServices?: CommunityService[];
+  bookLinksLoaded?: boolean;
+  servicesLoaded?: boolean;
+  dataLoadError?: string | null;
 }) {
   const router = useRouter();
   const supabase = createClient();
@@ -29,6 +39,7 @@ export default function CommunityProfileForm({
   const [selectedLabels, setSelectedLabels] = useState<string[]>(
     profile?.role_labels || []
   );
+  const [services, setServices] = useState<CommunityService[]>(initialServices);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(
     profile?.photo_url || null
@@ -37,6 +48,7 @@ export default function CommunityProfileForm({
   const [allBooks, setAllBooks] = useState<BookOption[]>([]);
   const [bookSearch, setBookSearch] = useState("");
   const [selectedBookIds, setSelectedBookIds] = useState<string[]>(initialBookIds);
+  const canSave = canSaveCommunityProfile(profile?.id, bookLinksLoaded, servicesLoaded);
 
   useEffect(() => {
     supabase
@@ -81,11 +93,21 @@ export default function CommunityProfileForm({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!canSave) {
+      setError("This profile could not be saved because its existing books or services failed to load. Reload the page and try again.");
+      return;
+    }
     setLoading(true);
     setError(null);
 
     if (selectedLabels.length === 0) {
       setError("Please select at least one role label.");
+      setLoading(false);
+      return;
+    }
+
+    if (services.some((service) => !service.service_name.trim() || !service.description.trim() || !service.role_label || !selectedLabels.includes(service.role_label))) {
+      setError("Complete the role, name and description for each service, or remove the incomplete entry.");
       setLoading(false);
       return;
     }
@@ -117,6 +139,7 @@ export default function CommunityProfileForm({
         name: ((fd.get("name") as string) || "").trim(),
         role_labels: selectedLabels,
         bio: ((fd.get("bio") as string) || "").trim() || null,
+        background: ((fd.get("background") as string) || "").trim() || null,
         photo_url: photoUrl,
         instagram_url: ((fd.get("instagram_url") as string) || "").trim() || null,
         youtube_url: ((fd.get("youtube_url") as string) || "").trim() || null,
@@ -130,45 +153,39 @@ export default function CommunityProfileForm({
         final_deliverables: ((fd.get("final_deliverables") as string) || "").trim() || null,
         customer_requirements: ((fd.get("customer_requirements") as string) || "").trim() || null,
         submitter_email: ((fd.get("submitter_email") as string) || "").trim() || null,
+        submitter_email_public: fd.get("submitter_email_public") === "on",
+        is_booklu_affiliated: fd.get("is_booklu_affiliated") === "on",
         status: (fd.get("status") as string) || "approved",
         display_order: displayOrder,
       };
 
-      let profileId = profile?.id;
-
-      if (profileId) {
-        const { error: updateErr } = await supabase
-          .from("community_profiles")
-          .update(payload)
-          .eq("id", profileId);
-        if (updateErr) throw updateErr;
-
-        // Replace book links
-        const { error: delLinksErr } = await supabase
-          .from("community_profile_books")
-          .delete()
-          .eq("profile_id", profileId);
-        if (delLinksErr) throw delLinksErr;
-      } else {
-        const { data: created, error: insertErr } = await supabase
-          .from("community_profiles")
-          .insert(payload)
-          .select("id")
-          .single();
-        if (insertErr) throw insertErr;
-        profileId = created.id;
-      }
-
-      if (profileId && selectedBookIds.length > 0) {
-        const rows = selectedBookIds.map((bookId) => ({
-          profile_id: profileId,
-          book_id: bookId,
+      const serviceRows = services
+        .filter((service) => service.service_name.trim() && service.description.trim())
+        .map((service) => ({
+          role_label: service.role_label,
+          service_name: service.service_name.trim(),
+          description: service.description.trim(),
+          pricing: service.pricing?.trim() || null,
+          pricing_type: service.pricing_type || null,
+          turnaround_time: service.turnaround_time?.trim() || null,
+          requirements: service.requirements?.trim() || null,
+          deliverables: service.deliverables?.trim() || null,
+          notes: service.notes?.trim() || null,
         }));
-        const { error: linkErr } = await supabase
-          .from("community_profile_books")
-          .insert(rows);
-        if (linkErr) throw linkErr;
+
+      const { data: savedProfileId, error: saveError } = await supabase.rpc(
+        "save_community_profile",
+        {
+          p_profile_id: profile?.id || null,
+          p_profile: payload,
+          p_book_ids: selectedBookIds,
+          p_services: serviceRows,
+        }
+      );
+      if (saveError) {
+        throw new Error(saveError.message || "Could not save the community profile.");
       }
+      if (!savedProfileId) throw new Error("The profile save did not return an ID.");
 
       router.push("/admin/community");
       router.refresh();
@@ -209,6 +226,11 @@ export default function CommunityProfileForm({
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
+        </div>
+      )}
+      {!canSave && (
+        <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Existing profile relationships could not be loaded{dataLoadError ? `: ${dataLoadError}` : "."} Saving is disabled to protect the current book and service entries. Reload this page to retry.
         </div>
       )}
 
@@ -286,6 +308,24 @@ export default function CommunityProfileForm({
             defaultValue={profile?.submitter_email || ""}
             className={inputClass}
           />
+          <label className="mt-3 flex items-start gap-2.5 text-xs leading-relaxed text-gray-600">
+            <input
+              name="submitter_email_public"
+              type="checkbox"
+              defaultChecked={profile?.submitter_email_public === true}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
+            />
+            <span>Display this email publicly on the profile. Enable only when the applicant has opted in.</span>
+          </label>
+          <label className="mt-3 flex items-start gap-2.5 text-sm font-medium text-[#641D35]">
+            <input
+              name="is_booklu_affiliated"
+              type="checkbox"
+              defaultChecked={profile?.is_booklu_affiliated === true}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#641D35]"
+            />
+            <span>Affiliated to Booklu</span>
+          </label>
         </div>
         <div>
           <label className={labelClass}>Photo URL</label>
@@ -317,7 +357,7 @@ export default function CommunityProfileForm({
 
       {/* Bio */}
       <div>
-        <label className={labelClass}>Bio / About</label>
+        <label className={labelClass}>Professional introduction</label>
         <textarea
           name="bio"
           rows={4}
@@ -325,6 +365,19 @@ export default function CommunityProfileForm({
           className={inputClass}
         />
       </div>
+
+      <div>
+        <label className={labelClass}>Background and experience</label>
+        <textarea name="background" rows={4} defaultValue={profile?.background || ""} className={inputClass} />
+      </div>
+
+      <section className="space-y-4 border-t border-gray-100 pt-5">
+        <div>
+          <h2 className="font-lora text-lg font-bold text-gray-900">Services offered</h2>
+          <p className="mt-1 text-xs text-gray-500">Edit, add or remove each structured service. Save the profile to publish approved changes.</p>
+        </div>
+        <CommunityServicesEditor services={services} onChange={setServices} roles={COMMUNITY_LABELS} defaultRole={selectedLabels[0] || ""} inputClassName={inputClass} />
+      </section>
 
       {/* Social Links */}
       <div className="space-y-3 pt-2 border-t border-gray-100">
@@ -370,7 +423,7 @@ export default function CommunityProfileForm({
 
       {/* Service Details */}
       <div className="space-y-4 pt-2 border-t border-gray-100">
-        <span className={labelClass}>Service Details (Optional)</span>
+        <span className={labelClass}>Legacy service details (existing profiles)</span>
         <div className="space-y-3">
           <div>
             <label className={labelClass}>Pricing</label>
@@ -506,7 +559,7 @@ export default function CommunityProfileForm({
         )}
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !canSave}
           className="rounded-lg bg-brand px-6 py-2.5 text-sm font-medium text-white hover:bg-brand/90 disabled:opacity-60"
         >
           {loading ? "Saving..." : profile?.id ? "Save Changes" : "Create Profile"}

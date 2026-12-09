@@ -14,11 +14,29 @@ export const COMMUNITY_LABELS = [
 
 export type CommunityLabel = (typeof COMMUNITY_LABELS)[number];
 
+export type CommunityPricingType = "fixed" | "starting_from" | "hourly" | "custom_quote";
+
+export interface CommunityService {
+  id?: string;
+  profile_id?: string;
+  role_label: string | null;
+  service_name: string;
+  description: string;
+  pricing: string | null;
+  pricing_type: CommunityPricingType | null;
+  turnaround_time: string | null;
+  requirements: string | null;
+  deliverables: string | null;
+  notes: string | null;
+  sort_order?: number;
+}
+
 export interface CommunityProfile {
   id: string;
   name: string;
   role_labels: string[];
   bio: string | null;
+  background?: string | null;
   photo_url: string | null;
   instagram_url: string | null;
   youtube_url: string | null;
@@ -32,7 +50,9 @@ export interface CommunityProfile {
   final_deliverables: string | null;
   customer_requirements: string | null;
   submitter_email: string | null;
-  submitter_user_id: string | null;
+  submitter_email_public?: boolean;
+  is_booklu_affiliated?: boolean;
+  submitter_user_id?: string | null;
   status: "pending" | "approved" | "rejected" | string;
   display_order: number | null;
   created_at: string;

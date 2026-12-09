@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="380" viewBox="0 0 1440 380" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3B101D"/><stop offset="1" stop-color="#7A2938"/></linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#37101A" stop-opacity=".15"/><stop offset=".48" stop-color="#37101A" stop-opacity=".32"/><stop offset="1" stop-color="#37101A" stop-opacity=".04"/></linearGradient>
+    <linearGradient id="book1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#A65A44"/><stop offset="1" stop-color="#4F1E2B"/></linearGradient>
+    <linearGradient id="book2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#D39A67"/><stop offset="1" stop-color="#754034"/></linearGradient>
+    <linearGradient id="book3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7B3841"/><stop offset="1" stop-color="#3D1B28"/></linearGradient>
+  </defs>
+  <rect width="1440" height="380" fill="url(#bg)"/>
+  <g opacity=".86">
+    <path d="M612 43h26v251h-26z" fill="url(#book2)"/><path d="M642 30h38v264h-38z" fill="url(#book3)"/><path d="M685 65h24v229h-24z" fill="url(#book1)"/><path d="M713 42h46v252h-46z" fill="url(#book2)"/><path d="M764 74h28v220h-28z" fill="url(#book3)"/><path d="M798 32h34v262h-34z" fill="url(#book1)"/><path d="M837 57h44v237h-44z" fill="url(#book2)"/><path d="M887 28h28v266h-28z" fill="url(#book3)"/><path d="M922 61h49v233h-49z" fill="url(#book1)"/><path d="M976 42h25v252h-25z" fill="url(#book2)"/><path d="M1006 72h40v222h-40z" fill="url(#book3)"/><path d="M1052 35h30v259h-30z" fill="url(#book1)"/><path d="M1087 58h50v236h-50z" fill="url(#book2)"/><path d="M1142 33h28v261h-28z" fill="url(#book3)"/><path d="M1176 77h45v217h-45z" fill="url(#book1)"/><path d="M1226 44h31v250h-31z" fill="url(#book2)"/><path d="M1262 62h45v232h-45z" fill="url(#book3)"/><path d="M1312 36h27v258h-27z" fill="url(#book1)"/><path d="M1344 65h47v229h-47z" fill="url(#book2)"/><path d="M1395 45h45v249h-45z" fill="url(#book3)"/>
+    <path d="M600 294h840v13H600z" fill="#D1A77C" opacity=".74"/><path d="M600 307h840v8H600z" fill="#28151D" opacity=".7"/>
+    <g fill="#E4C49C" opacity=".6"><path d="M621 65h3v43h-3zM650 50h3v48h-3zM725 60h3v54h-3zM808 52h3v42h-3zM851 70h3v44h-3zM935 75h3v46h-3zM1017 86h3v48h-3zM1099 76h3v52h-3zM1188 91h3v42h-3zM1275 79h3v51h-3zM1358 83h3v54h-3z"/></g>
+  </g>
+  <rect width="1440" height="380" fill="url(#shade)"/>
+</svg>
